@@ -89,9 +89,11 @@ def plan(dataset_root, key, n_pages, max_model_len):
 def build_payload(pages, crop_mode, max_tokens):
     content = []
     for p in pages:
+        extension = os.path.splitext(p)[1].lower()
+        media_type = 'image/png' if extension == '.png' else 'image/jpeg'
         with open(p, 'rb') as fp:
             b64 = base64.b64encode(fp.read()).decode('utf-8')
-        content.append({'type': 'image_url', 'image_url': {'url': f'data:image/jpeg;base64,{b64}'}})
+        content.append({'type': 'image_url', 'image_url': {'url': f'data:{media_type};base64,{b64}'}})
     content.append({'type': 'text', 'text': '<PAGE><image>' * len(pages) + 'Multi page parsing.'})
     window = 1024 if len(pages) > 1 else 128
     return {
